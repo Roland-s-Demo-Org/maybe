@@ -1,5 +1,13 @@
 import { Controller } from "@hotwired/stimulus";
 
+function isSafeRedirectUrl( url ) {
+  if ( ! url ) { return false; }
+  try {
+    var parsed = new URL( String( url ).replace( /[\t\n\r]/g, '' ), window.location.origin );
+    return parsed.origin === window.location.origin && ( parsed.protocol === 'http:' || parsed.protocol === 'https:' );
+  } catch ( e ) { return false; }
+}
+
 // Connects to data-controller="plaid"
 export default class extends Controller {
   static values = {
@@ -53,7 +61,7 @@ export default class extends Controller {
         },
       }),
     }).then((response) => {
-      if (response.redirected) {
+      if (response.redirected && isSafeRedirectUrl(response.url)) {
         window.location.href = response.url;
       }
     });
